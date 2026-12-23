@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RTL Fixer fixture: mixed text on an English page</title>
+<style>
+  body { font: 16px/1.5 "DejaVu Sans", sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #1b1d22; }
+  h1 { font-size: 20px; }
+  .bubble { background: #e7f0ff; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border: 1px solid #ccd; padding: 6px; }
+  .forced-left { text-align: left; }
+  .center { text-align: center; }
+  [contenteditable] { border: 1px solid #99a; padding: 8px; min-height: 60px; }
+  input, textarea { width: 100%; font: inherit; padding: 6px; box-sizing: border-box; margin: 4px 0; }
+  .note { color: #667; font-size: 13px; }
+</style>
+</head>
+<body>
+<!-- data-expect: computed direction after the fix. data-touch="no": must not carry our marker. -->
+<h1 data-expect="ltr" data-touch="no">Mixed Arabic and English (English page)</h1>
+
+<p id="p1" data-expect="rtl">اعمل deploy للـ staging على web-server-01 وبعدين restart للـ nginx</p>
+<p id="p2" data-expect="rtl">npm install خلص من غير errors</p>
+<p id="p3" data-expect="rtl">Meeting بكرة الساعة 3 مع Sara عشان ال KPIs</p>
+<p id="p4" data-expect="ltr" data-touch="no">Fix the RTL bug in صفحة المهام please</p>
+<p id="single" data-expect="ltr" data-touch="no">تمام</p>
+<p id="single-q" data-expect="rtl">تمام؟</p>
+<p id="p5" data-expect="ltr" data-touch="no">This paragraph is plain English and must stay untouched.</p>
+<p id="p6" data-expect="rtl">شوف اللينك ده <a href="https://github.com/ekrako/bidi">https://github.com/ekrako/bidi</a> وقولي رأيك</p>
+<h2 id="h2" data-expect="rtl">ال API بيرجع error 500 لما بنبعت request</h2>
+
+<div class="bubble" id="tw" data-expect="rtl"><span id="tw-span" dir="auto" data-expect="rtl">Omar: ممكن تبعتلي ال link بتاع ال report؟</span></div>
+
+<ul id="list" data-expect="rtl">
+  <li id="li1" data-expect="rtl">افتح ال dashboard</li>
+  <li id="li2" data-expect="rtl">اضغط على Settings</li>
+  <li id="li3" data-expect="rtl">The last step is in English (bullet stays with the list)</li>
+</ul>
+
+<table>
+  <tr><th data-expect="ltr" data-touch="no">Server</th><th data-expect="ltr" data-touch="no">Status</th></tr>
+  <tr><td data-expect="ltr" data-touch="no">web-01</td><td id="td1" data-expect="rtl">واقع من الساعة 10:30</td></tr>
+</table>
+
+<p id="left" class="forced-left" data-expect="rtl" data-align="right">السيرفر api.example.com واقع من الصبح</p>
+<p id="center" class="center" data-expect="rtl" data-align="center">مرحبا بيك في ال dashboard الجديد</p>
+
+<p id="site-ltr" dir="ltr" data-expect="ltr" data-touch="no">The site decided: هذا النص يبقى LTR</p>
+
+<pre id="code" data-touch="no"><code>// تعليق بالعربي inside code
+const x = 1; // لا تلمس</code></pre>
+
+<rtl-card id="card"></rtl-card>
+
+<iframe id="frame" title="frame" style="width:100%;height:70px;border:1px dashed #99a"
+  srcdoc="<meta charset='utf-8'><p id='inner' style='font-family:DejaVu Sans'>ال build وقع تاني يا جماعة</p>"></iframe>
+
+<label for="field">Input</label>
+<input id="field" type="text" placeholder="Type here">
+<label for="area">Textarea</label>
+<textarea id="area" rows="2"></textarea>
+<p class="note">Editor (contenteditable):</p>
+<div id="editor" contenteditable="true"></div>
+
+<script>
+  customElements.define("rtl-card", class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML =
+        "<p id='shadow-p' style='margin:6px 0'>الـ invoice رقم INV-2026-0042 لسه pending</p>";
+    }
+  });
+</script>
+</body>
+</html>

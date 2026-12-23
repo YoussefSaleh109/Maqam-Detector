@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RTL Fixer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <img src="../icons/icon48.png" alt="" width="32" height="32">
+    <div>
+      <h1>RTL Fixer</h1>
+      <p class="sub">Mixed Arabic and English, in the right order</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <label class="row" for="enabled">
+      <span>
+        <span class="label">Fix text on all sites</span>
+        <span class="hint" id="enabled-hint">Turn off to pause everywhere</span>
+      </span>
+      <input type="checkbox" id="enabled" role="switch" aria-describedby="enabled-hint" disabled>
+    </label>
+  </section>
+
+  <section class="card" aria-labelledby="site-title">
+    <div class="site-head">
+      <h2 id="site-title">This site</h2>
+      <span class="host" id="host">…</span>
+    </div>
+    <div class="segmented" role="radiogroup" aria-labelledby="site-title" id="modes">
+      <label><input type="radio" name="mode" value="auto" disabled><span>Auto</span></label>
+      <label><input type="radio" name="mode" value="force" disabled><span>Always RTL</span></label>
+      <label><input type="radio" name="mode" value="off" disabled><span>Off</span></label>
+    </div>
+    <p class="hint" id="mode-hint">Checking this page…</p>
+  </section>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <footer class="foot" id="shortcut"></footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

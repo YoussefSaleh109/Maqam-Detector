@@ -1,0 +1,82 @@
+# Maqam Detector
+
+Desktop program that finds the maqam of a song: drop an audio file on it, open one, or paste a YouTube link.
+It shows the maqam with its tonic in a ring (as full as the program is sure), the other possible maqamat with a
+percentage, the song as a clickable waveform, and the notes of the scale on a piano.
+
+Maqamat it knows: Rast, Bayati, Saba, Hijaz, Hijazkar, Kurd, Nahawand, Ajam, Sikah, Nawa Athar, Nikriz.
+
+## Use it (Windows)
+
+Download `Maqam Detector.exe` and double-click it. Nothing to install: Python, the AI models, ffmpeg and the
+YouTube downloader are inside the file. The first start takes 10-20 seconds (Windows unpacks it); later starts
+are faster. If Windows SmartScreen says "Windows protected your PC", click "More info" > "Run anyway"
+(the file is not signed with a paid certificate).
+
+Drop a song on the window, click "Open audio file..." (mp3, wav, m4a, flac, ogg, mp4...) or paste a YouTube link.
+
+- Click a name under "What it could be" to see its notes on the piano; "Hear this scale" plays it.
+- The waveform takes the colour of the maqam of each part; click it to jump, space plays and pauses.
+- Your songs stay in the list on the left and open again at once. Right-click one to remove it.
+- "Is it right?": answer Yes, or pick the right maqam. It is saved on your computer in
+  `%APPDATA%\Maqam Detector\corrections.csv` (nothing is sent anywhere); those rows can be used to train a better model.
+
+## Run from the source code (developers)
+
+Windows: install Python 3.10+, double-click `install.bat`, then `run.bat`.
+Mac / Linux: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`, then `./run.sh`.
+Command line: `python cli.py <file or YouTube link> [--json result.json]`.
+
+Build the exe on Windows: `build-exe.bat`. Build it on Linux with wine: `packaging/build-windows-on-linux.sh`.
+
+## How it works
+
+1. ffmpeg decodes the audio (YouTube via yt-dlp, on your own computer).
+2. CREPE "tiny" (a neural pitch tracker, run with onnxruntime) follows the sung or leading line, every 10 ms.
+3. It also listens to the whole band: the held bass notes (drums removed) and which notes the instruments play.
+   The singer alone often hides the home note; the bass and the chords usually show it.
+4. Every maqam is tried on every possible home note. What counts: which notes are used and held, where phrases
+   end, the fifth or fourth degree (ghammaz), and the last notes of the song.
+5. A small model trained on labelled songs turns that into one percentage per maqam, for the song as a whole.
+6. The timeline shows a second maqam only when about a minute of singing uses notes outside the home scale.
+   Moving to a maqam that shares the same notes is not shown as a change.
+
+Some maqamat use the very same notes (Nahawand on Bb, Kurd on F, Ajam on Db). Only the home note tells them
+apart. When the program cannot settle it, it names both.
+
+## How accurate it is (measured, not promised)
+
+217 labelled songs and pieces, each scored by a model that never heard that artist:
+
+| | all 217 | 39 full songs |
+|---|---|---|
+| first name is right | 58% | 62% |
+| one of the first two names is right | 79% | 82% |
+
+The percentage on screen means something:
+
+- 50% or more (more than half of the songs): first name right 69%, one of the first two 86%.
+- "Sure", 90% or more (rare, 11 songs): first name right 91%.
+- "Not sure", under 50%: treat the first two or three names as candidates.
+
+Right first answers per maqam: Saba 8/8, Nawa Athar 4/6, Kurd 14/22, Ajam 8/13, Rast 25/43, Bayati 13/23,
+Hijaz 17/30, Nahawand 11/20, Nikriz 3/6, Sikah 15/31, Hijazkar 7/15.
+
+Limits of these numbers: most entries are short clips from MaqamWorld, only 39 are full songs; some labels
+rest only on Arabic Wikipedia; a few choices (which model, the timeline rule) were made on these same songs,
+so expect a couple of points less on new music. It is a helper for a musician's ear, not a replacement.
+
+## Train again (more songs = better)
+
+`training/songs.csv` has one row per song: maqam, artist and the link to the audio. Add your own rows with the
+maqam you are sure of, put their audio files in a folder named by the `id` column, then:
+
+```
+pip install torch scikit-learn
+python training/train_songs.py cache/ --audio songs-folder/
+```
+
+It prints the accuracy on artists the model did not learn from, then writes `maqam_detector/model.json`.
+Songs without a cached or local audio file are left out, so download the listed audio first to keep all of them.
+
+The app uses the Rubik font (SIL Open Font License, `maqam_detector/fonts/OFL.txt`).

@@ -1,0 +1,12 @@
+{
+  "name": "rtl-fixer-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser extension that fixes the direction of mixed Arabic and English text on any website.",
+  "scripts": {
+    "test": "node --test test/detect.test.js",
+    "test:browser": "node test/browser/run.mjs",
+    "icons": "python3 tools/make-icons.py"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,15 @@
+/* RTL Fixer: every rule is keyed on html.rtlfix-on or our own markers, so a
+   site where the fixer is off looks exactly as its authors made it. */
+
+/* The site forced left (or right) alignment: follow the new direction. */
+html.rtlfix-on [data-rtlfix-align="right"] { text-align: right !important; }
+html.rtlfix-on [data-rtlfix-align="left"] { text-align: left !important; }
+
+/* Rich text editors (chat boxes, comment fields) rebuild their own DOM and
+   undo outside changes, so they get no attributes from us. Each paragraph
+   takes the direction of its first letter instead, as you type. */
+html.rtlfix-on [contenteditable]:not([contenteditable="false"]),
+html.rtlfix-on [contenteditable]:not([contenteditable="false"]) :is(p, div, li, h1, h2, h3, h4, h5, h6, blockquote) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
