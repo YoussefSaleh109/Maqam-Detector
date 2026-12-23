@@ -1,6 +1,0 @@
-numpy
-onnxruntime
-PySide6
-yt-dlp
-imageio-ffmpeg
-yt-dlp-ejs
